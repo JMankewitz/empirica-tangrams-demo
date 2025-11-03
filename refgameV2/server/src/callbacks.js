@@ -32,6 +32,14 @@ const avatarNames = [
     "Oliver",
 ]
 
+// Blue avatar names and color codes:
+const avatarURLs = [
+  "/avatars/blue.png",
+  "/avatars/red.png",
+  "/avatars/yellow.png",
+  "/avatars/green.png",
+]
+
 const nameColors = [
   "#29828D", // Aria
     "#444EA1", // Katherine
@@ -51,9 +59,16 @@ Empirica.onGameStart(({ game }) => {
   game.players.forEach((player, i) => {
     const otherPlayer = game.players.filter((p) => p.id != player.id);
     player.set("tangramURLs", _.shuffle(game.get('context')));
-    player.set("avatar", `/avatars/jdenticon/${i}`);
-    player.set("avatarName", avatarNames[i]);
-    player.set("nameColor", nameColors[i]);
+    // Prefer participant-entered identifier/name when available; fall back to fixed avatar label
+    const enteredIdentifier = (player.get("prolificId") || player.get("playerId") || player.get("participantId") || player.get("name") || "").trim();
+    const avatarLabel = avatarNames[i] || `Player ${i + 1}`;
+    const displayName = enteredIdentifier !== "" ? enteredIdentifier : avatarLabel;
+    // Keep avatar visuals stable by seeding from the fixed avatar label
+    player.set("avatar", `https://api.dicebear.com/8.x/rings/svg?seed=${encodeURIComponent(avatarLabel)}`); // chat
+    player.set("avatarName", displayName);
+    // Use participant-entered value (or fallback) as the display name used in chat
+    player.set("name", displayName);
+    player.set("nameColor", nameColors[i] || "#888888");
     player.set("partner", otherPlayer[0].id)
     player.set("role", i == 0 ? 'speaker' : 'listener')
     player.set("bonus", 0);
@@ -98,7 +113,8 @@ Empirica.onRoundStart(({ round }) => {
   const players = round.currentGame.players;
 
   players.forEach((player, i) => {
-    player.set('clicked', false);
+    // Initialize clicked as empty string to match client-side expectations
+    player.set('clicked', '');
   });
 });
 
