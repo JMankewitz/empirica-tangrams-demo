@@ -1,4 +1,5 @@
-import { Chat, useGame } from "@empirica/core/player/classic/react";
+import { Chat, useGame, useRound, usePlayer } from "@empirica/core/player/classic/react";
+import { Loading } from "@empirica/core/player/react";
 
 import React from "react";
 import { Profile } from "./Profile";
@@ -9,6 +10,13 @@ import { Task } from "./Task";
 
 export function Game() {
   const game = useGame();
+  const round = useRound();
+  const player = usePlayer();
+
+  // Show loading state during reconnection when data is not available
+  if (!game || !player) {
+    return <Loading />;
+  }
 
   // Make some noise
   // if (game.get("justStarted")) {
@@ -28,7 +36,7 @@ export function Game() {
       </div>
 
       <div className="h-full w-128 border-l flex justify-center items-center">
-        <Chat scope={game} attribute="chat" />
+        <Chat scope={round} player={player} attribute="chat" />
       </div>
     </div>
   );

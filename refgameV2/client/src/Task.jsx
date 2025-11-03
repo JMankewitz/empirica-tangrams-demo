@@ -15,6 +15,12 @@ export function Task() {
   const players = usePlayers();
   const round = useRound();
   const stage = useStage();
+  
+  // Show loading state during reconnection when essential data is not available
+  if (!game || !player || !round || !stage) {
+    return <Loading />;
+  }
+  
   const target = round.get("target")
   const tangramURLs = player.get('tangramURLs');
   const correct = player.get('clicked') == target;
