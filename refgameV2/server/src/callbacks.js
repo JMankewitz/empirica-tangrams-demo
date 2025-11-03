@@ -111,6 +111,22 @@ Empirica.onGameStart(({ game }) => {
 
 Empirica.onRoundStart(({ round }) => {
   const players = round.currentGame.players;
+  const trialNum = round.get('trialNum');
+
+  // Swap roles every round (odd trialNum = swapped, even = original)
+  if (trialNum % 2 === 1) {
+    // Swap roles: player 0 becomes listener, player 1 becomes speaker
+    players.forEach((player, i) => {
+      const newRole = i === 0 ? 'listener' : 'speaker';
+      player.set('role', newRole);
+    });
+  } else {
+    // Original roles: player 0 is speaker, player 1 is listener
+    players.forEach((player, i) => {
+      const originalRole = i === 0 ? 'speaker' : 'listener';
+      player.set('role', originalRole);
+    });
+  }
 
   players.forEach((player, i) => {
     // Initialize clicked as empty string to match client-side expectations
